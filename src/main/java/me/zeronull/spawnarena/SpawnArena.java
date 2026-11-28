@@ -114,6 +114,9 @@ public class SpawnArena extends JavaPlugin {
 
         Bukkit.getServer().getPluginManager().registerEvents(new ArenaCommandEvent(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new SumoBotListener(), this);
+        Bukkit.getServer().getPluginManager().registerEvents(new TeamGuard(), this);
+        for (final org.bukkit.entity.Player online : Bukkit.getOnlinePlayers()) // (a reload: they're already on)
+            TeamGuard.install(online);
         Bukkit.getServer().getPluginManager().registerEvents(new MatchRecorder(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new ArenaReplay.Events(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new FfaFight.GameModeOut(), this);

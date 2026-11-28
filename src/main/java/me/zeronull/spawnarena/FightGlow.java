@@ -12,7 +12,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.lang.reflect.Constructor;
@@ -279,6 +278,7 @@ public final class FightGlow implements Listener {
     private static void uncolour(final Player fighter, final int colour) {
         if (SideTeams.isShown(fighter.getUniqueId())) {
             SideTeams.hide(fighter);
+            TeamGuard.rejoinRealTeam(fighter);
             return;
         }
         if (TabColours.usable()) {
@@ -440,21 +440,9 @@ public final class FightGlow implements Listener {
 
         static synchronized void remove(final Player fighter, final int colour) {
             remove(fighter.getName(), colour);
-            // Leaving our team leaves them on none, client-side: if they're really on a team (another plugin's,
-            // on the server scoreboard), have it sent out again
-            final String name = fighter.getName();
-            Threads.global(() -> {
-                try {
-                    final Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-                    final Team real = board.getEntryTeam(name);
-                    if (real != null) {
-                        real.removeEntry(name);
-                        real.addEntry(name);
-                    }
-                } catch (final RuntimeException ignored) {
-                    // no scoreboard (e.g. Folia): nothing to put back
-                }
-            });
+            // Leaving our team leaves them on none, client-side: back on the team each viewer's scoreboard has them on
+            // (never by taking them off it and on again: their game doesn't have them on it, and a remove disconnects it)
+            TeamGuard.rejoinRealTeam(fighter);
         }
 
         static synchronized void remove(final String entry, final int colour) {
