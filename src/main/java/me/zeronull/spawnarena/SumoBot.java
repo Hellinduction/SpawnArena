@@ -419,6 +419,8 @@ public final class SumoBot {
         final Player target = this.match instanceof BotFight ? this.getTarget() : null;
         this.puppet = BotPuppet.show(target, this, this.body, skin, this.level);
         if (this.puppet == null) {
+            // (and to anyone watching, as the drawn player would have been)
+            this.body.setVisibleByDefault(true);
             final java.util.List<Player> see = target != null ? java.util.List.of(target)
                     : this.match.fight() != null ? this.match.fight().getMembers() : java.util.List.of();
             for (final Player p : see)

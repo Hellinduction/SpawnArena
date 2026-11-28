@@ -164,7 +164,7 @@ public final class SumoIce implements org.bukkit.event.Listener {
     private static void write(final Arena arena, final World world, final List<Saved> saved) throws IOException {
         Files.createDirectories(folder().toPath());
         final List<String> lines = new ArrayList<>();
-        lines.add(world.getName());
+        lines.add(Worlds.name(world));
         for (final Saved s : saved)
             lines.add(s.x() + " " + s.y() + " " + s.z() + " " + s.data());
         Files.write(fileFor(arena).toPath(), lines, StandardCharsets.UTF_8);
@@ -244,7 +244,7 @@ public final class SumoIce implements org.bukkit.event.Listener {
                     file.delete();
                     continue;
                 }
-                final World world = Bukkit.getWorld(lines.get(0));
+                final World world = Worlds.get(lines.get(0));
                 if (world == null)
                     continue;
                 final List<Saved> saved = new ArrayList<>();

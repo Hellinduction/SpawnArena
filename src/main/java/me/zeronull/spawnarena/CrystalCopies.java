@@ -149,7 +149,7 @@ public final class CrystalCopies {
                 continue;
             }
             final String name = worldName(real, index);
-            final boolean isNew = Bukkit.getWorld(name) == null && !new java.io.File(Bukkit.getWorldContainer(), name).exists();
+            final boolean isNew = Worlds.get(name) == null && !new java.io.File(Bukkit.getWorldContainer(), name).exists();
             final World world = createWorld(name, spawn, spawn.getBiome(real.spawnPoint1));
             if (world == null) {
                 if (!canCreateWorlds)
@@ -209,7 +209,7 @@ public final class CrystalCopies {
         // The server's combat logger mustn't treat the copies as somewhere new (or tag fighters going in and out of them)
         final List<String> names = new ArrayList<>();
         for (final CrystalCopy copy : copies)
-            names.add(copy.world().getName());
+            names.add(Worlds.name(copy.world()));
         CombatLoggerWorlds.include(names);
         return CompletableFuture.allOf(work.toArray(new CompletableFuture[0]));
     }
@@ -309,7 +309,7 @@ public final class CrystalCopies {
     // ── The worlds ──────────────────────────────────────────────────────────
 
     private static World createWorld(final String name, final World like, final org.bukkit.block.Biome biome) {
-        final World existing = Bukkit.getWorld(name);
+        final World existing = Worlds.get(name);
         if (existing != null)
             return existing;
         if (!canCreateWorlds)

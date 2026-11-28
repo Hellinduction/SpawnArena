@@ -25,8 +25,9 @@ final class SideTeams {
 
     private static boolean broken;
     private static Constructor<?> newScoreboard, newTeam;
-    private static Method setColor, setPrefix, setSuffix, getPlayers, addOrModify, removePacket, asVanilla, sendPacket;
-    private static Class<?> formatting, packetClass;
+    private static Method setPrefix, setSuffix, getPlayers, addOrModify, removePacket, asVanilla, sendPacket;
+    private static Class<?> packetClass;
+    private static boolean ready;
 
     /** A fighter shown on their team: which fight, its colour for everyone else, and their name tag's ends. */
     private record Shown(Fight fight, NamedTextColor colour, String team, Component prefix, Component suffix) {}
@@ -38,7 +39,7 @@ final class SideTeams {
     private SideTeams() {}
 
     static synchronized boolean ready() {
-        if (setColor != null)
+        if (ready)
             return true;
         if (broken)
             return false;
@@ -48,7 +49,6 @@ final class SideTeams {
             final Class<?> playerTeam = Class.forName("net.minecraft.world.scores.PlayerTeam", true, cl);
             final Class<?> component = Class.forName("net.minecraft.network.chat.Component", true, cl);
             final Class<?> packet = Class.forName("net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket", true, cl);
-            formatting = Class.forName("net.minecraft.ChatFormatting", true, cl);
             packetClass = Class.forName("net.minecraft.network.protocol.Packet", true, cl);
             newScoreboard = scoreboard.getConstructor();
             newTeam = playerTeam.getConstructor(scoreboard, String.class);
@@ -59,11 +59,11 @@ final class SideTeams {
             removePacket = packet.getMethod("createRemovePacket", playerTeam);
             asVanilla = Class.forName("io.papermc.paper.adventure.PaperAdventure", true, cl)
                     .getMethod("asVanilla", net.kyori.adventure.text.Component.class);
-            setColor = playerTeam.getMethod("setColor", formatting);
+            Nms.teamColour(newTeam.newInstance(newScoreboard.newInstance(), "sa_side_check"), "green"); // (fails here if it can't)
+            ready = true;
             return true;
         } catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
             broken = true;
-            setColor = null;
             SpawnArena.INSTANCE.getLogger().warning("Couldn't make the green/red side teams (" + e + "); fighters see fight colours instead.");
             return false;
         }
@@ -99,7 +99,7 @@ final class SideTeams {
 
     private static Object packetFor(final Shown shown, final String entry, final NamedTextColor colour) throws ReflectiveOperationException {
         final Object team = newTeam.newInstance(newScoreboard.newInstance(), shown.team());
-        setColor.invoke(team, formatting.getField(colour.toString().toUpperCase(java.util.Locale.ROOT)).get(null));
+        Nms.teamColour(team, colour.toString());
         if (shown.prefix() != null)
             setPrefix.invoke(team, asVanilla.invoke(null, shown.prefix()));
         if (shown.suffix() != null)
@@ -158,7 +158,7 @@ final class SideTeams {
         for (final Player viewer : Bukkit.getOnlinePlayers())
             try {
                 final Object team = newTeam.newInstance(newScoreboard.newInstance(), projectileTeam(id));
-                setColor.invoke(team, formatting.getField(colourFor(shown, fighter, viewer).toString().toUpperCase(java.util.Locale.ROOT)).get(null));
+                Nms.teamColour(team, colourFor(shown, fighter, viewer).toString());
                 @SuppressWarnings("unchecked") final Collection<String> entries = (Collection<String>) getPlayers.invoke(team);
                 entries.add(id.toString());
                 send(viewer, addOrModify.invoke(null, team, true));

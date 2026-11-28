@@ -58,7 +58,7 @@ public final class CoreProtectSkip {
             final World world = at == null ? null : at.getWorld();
             if (world == null)
                 return false;
-            final List<BoundingBox> boxes = regions.get(world.getName());
+            final List<BoundingBox> boxes = regions.get(Worlds.name(world));
             if (boxes == null)
                 return false;
             final double x = at.getBlockX() + 0.5, y = at.getBlockY() + 0.5, z = at.getBlockZ() + 0.5;
@@ -92,7 +92,7 @@ public final class CoreProtectSkip {
                 if (region == null)
                     continue;
                 final com.sk89q.worldedit.math.BlockVector3 min = region.getMinimumPoint(), max = region.getMaximumPoint();
-                found.computeIfAbsent(world.getName(), w -> new ArrayList<>())
+                found.computeIfAbsent(Worlds.name(world), w -> new ArrayList<>())
                         .add(new BoundingBox(min.x(), min.y(), min.z(), max.x() + 1, max.y() + 1, max.z() + 1));
             } catch (final RuntimeException ignored) {
                 // that arena's logged as usual

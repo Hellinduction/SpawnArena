@@ -104,7 +104,7 @@ public final class ArenaReplay {
     /** One fighter, as drawn for the viewer. */
     private final class Puppet {
         final Recording.Fighter f;
-        final int id = Bukkit.getUnsafe().nextEntityId();
+        final int id = Nms.nextEntityId();
         final UUID uuid = UUID.randomUUID();
         final Object profile;
         final ItemStack hand;
@@ -547,7 +547,7 @@ public final class ArenaReplay {
         if (!p.gearChanges.isEmpty())
             this.gear(p);
         final boolean onGround = f.has(frame, Recording.GROUND);
-        BotPuppet.send(this.viewer, BotPuppet.syncPacket.newInstance(p.id,
+        BotPuppet.send(this.viewer, Nms.sync(p.id,
                 BotPuppet.positionCtor.newInstance(BotPuppet.vec3Ctor.newInstance(x, y, z), BotPuppet.zero, yaw, pitch), onGround));
         if (yaw != p.lastYaw) {
             p.lastYaw = yaw;
@@ -650,7 +650,7 @@ public final class ArenaReplay {
             final Integer shown = this.shownCrystals.get(c.id());
             final double x = this.cx + c.x(), y = this.cy + c.y(), z = this.cz + c.z();
             if (there && shown == null) {
-                final int id = Bukkit.getUnsafe().nextEntityId();
+                final int id = Nms.nextEntityId();
                 BotPuppet.send(this.viewer, BotPuppet.addPacket.newInstance(id, UUID.randomUUID(), x, y, z, 0f, 0f, endCrystalType, 0, BotPuppet.zero, 0.0));
                 this.shownCrystals.put(c.id(), id);
             } else if (!there && shown != null) {
@@ -813,9 +813,8 @@ public final class ArenaReplay {
                 String last = null;
                 while (m.find())
                     last = COLOURS[CODES.indexOf(Character.toLowerCase(m.group(1).charAt(0)))];
-                final Object colour = last == null ? null : BotPuppet.formattingByName.invoke(null, last);
-                if (colour != null)
-                    BotPuppet.setColour.invoke(team, colour);
+                if (last != null)
+                    Nms.teamColour(team, last);
             }
             if (fixes[1] != null)
                 BotPuppet.setSuffix.invoke(team, BotPuppet.asVanilla.invoke(null, legacy.deserialize(fixes[1])));
@@ -841,9 +840,7 @@ public final class ArenaReplay {
     }
 
     private void swing(final Puppet p) throws ReflectiveOperationException {
-        final Object packet = BotPuppet.animatePacket.newInstance(BotPuppet.handle(this.viewer), 0);
-        BotPuppet.animateId.setInt(packet, p.id);
-        BotPuppet.send(this.viewer, packet);
+        BotPuppet.send(this.viewer, Nms.swing(p.id, false, BotPuppet.handle(this.viewer)));
     }
 
     private void head(final Puppet p, final float yaw) throws ReflectiveOperationException {
@@ -1081,7 +1078,7 @@ public final class ArenaReplay {
             gliding = pose.getField("FALL_FLYING").get(null);
             standing = pose.getField("STANDING").get(null);
             customisation = field(avatar, "DATA_PLAYER_MODE_CUSTOMISATION");
-            endCrystalType = Class.forName("net.minecraft.world.entity.EntityType", true, cl).getField("END_CRYSTAL").get(null);
+            endCrystalType = Nms.entityType("END_CRYSTAL");
             final Class<?> event = Class.forName("net.minecraft.network.protocol.game.ClientboundEntityEventPacket", true, cl);
             entityEventPacket = event.getConstructor(entity, byte.class);
             entityEventId = BotPuppet.field(event, "entityId");

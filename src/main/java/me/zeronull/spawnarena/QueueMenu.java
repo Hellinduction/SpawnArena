@@ -87,7 +87,7 @@ public final class QueueMenu implements InventoryHolder {
                 "<gray>the most players waiting.",
                 "<gray>Right now: <white>" + auto.label(),
                 "",
-                "<green>Click to join")));
+                current != null ? "<yellow>You're in a queue here. Click to leave." : "<green>Click to join")));
 
         final ItemStack duo = item(Material.DIAMOND_SWORD, "<aqua><bold>2v2</bold>", List.of(
                 "<gray>Players waiting: <white>" + arena.queue.size(FightMode.TWO_V_TWO) + "/" + FightMode.TWO_V_TWO.players(),

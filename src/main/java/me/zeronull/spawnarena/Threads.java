@@ -190,6 +190,44 @@ public final class Threads {
         }
     }
 
+    /** Player -> where a teleport the server refused while they logged out was to take them: done when they're back */
+    private static final java.util.Map<java.util.UUID, Location> AFTER_RELOG = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Folia's async teleport, on the player's thread. Canvas refuses one while they're logging in or out, or while another
+     * is still under way ("another region handoff"): then it's tried again a tick later (a few times), and one refused
+     * as they log out is done when they're next back, so they don't log in where they were sent away from.
+     */
+    private static void teleportAsync(final Player player, final Location to, final CompletableFuture<Boolean> result, final int attempt) {
+        try {
+            player.teleportAsync(to).whenComplete((ok, error) -> result.complete(error == null && Boolean.TRUE.equals(ok)));
+        } catch (final IllegalStateException refused) {
+            final String why = String.valueOf(refused.getMessage());
+            if (why.contains("logout") || !player.isOnline()) {
+                AFTER_RELOG.put(player.getUniqueId(), to.clone());
+                result.complete(false);
+            } else if (attempt < 10 && !shuttingDown()) {
+                if (!player.getScheduler().execute(SpawnArena.INSTANCE, () -> teleportAsync(player, to, result, attempt + 1), () -> result.complete(false), 1L))
+                    result.complete(false);
+            } else {
+                SpawnArena.INSTANCE.getLogger().warning("Couldn't teleport " + player.getName() + ": " + why);
+                result.complete(false);
+            }
+        }
+    }
+
+    /** On joining: a teleport refused as they logged out (see {@link #teleportAsync}), done now. True if there was one. */
+    public static boolean teleportAfterRelog(final Player player) {
+        final Location to = AFTER_RELOG.remove(player.getUniqueId());
+        if (to == null)
+            return false;
+        entityLater(player, () -> {
+            if (player.isOnline())
+                teleport(player, to);
+        }, 1L);
+        return true;
+    }
+
     private static boolean shuttingDown() {
         return SpawnArena.INSTANCE == null || !SpawnArena.INSTANCE.isEnabled();
     }
@@ -212,7 +250,7 @@ public final class Threads {
                 result.complete(player.teleport(to)); // Paper: instant, as it's always been
                 return;
             }
-            player.teleportAsync(to).whenComplete((ok, error) -> result.complete(error == null && Boolean.TRUE.equals(ok)));
+            teleportAsync(player, to, result, 0);
         };
 
         // Folia, into another world: never in the middle of whatever is running for them (e.g. a lethal hit ending their

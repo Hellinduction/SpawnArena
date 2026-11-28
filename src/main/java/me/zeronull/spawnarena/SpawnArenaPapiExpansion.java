@@ -125,8 +125,8 @@ public final class SpawnArenaPapiExpansion extends PlaceholderExpansion {
             return player == null ? "" : TopEloSuffix.tagOf(player.getUniqueId());
         // The win-rate boards' "You:" line: winrate_rank_<arena> (#3 / unranked), winrate_<arena> (62.50% / -)
         if (params.startsWith("winrate_rank_") || params.startsWith("winrate_")) {
-            if (player == null || SpawnArena.statsManager == null)
-                return "";
+            if (player == null || SpawnArena.statsManager == null || !org.bukkit.Bukkit.getPluginManager().isPluginEnabled("FancyHolograms"))
+                return ""; // (no boards without FancyHolograms, nor their minimum)
             final boolean rank = params.startsWith("winrate_rank_");
             final String arena = params.substring(rank ? "winrate_rank_".length() : "winrate_".length());
             final StatsManager.Standing s = SpawnArena.statsManager.getWinRateStanding(player.getUniqueId(), arena,

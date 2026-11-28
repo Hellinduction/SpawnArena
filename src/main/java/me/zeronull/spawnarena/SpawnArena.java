@@ -105,6 +105,7 @@ public class SpawnArena extends JavaPlugin {
         // guards.yml) and the stats modules (ArenaWinRate, TournamentWins). On Paper and Folia alike.
         net.bunnymc.arena.guards.ArenaGuards.start(this);
         net.bunnymc.merged.ArenaStatsModules.start(this);
+        CanvasWorldChanges.install(); // (last: once all our world-change listeners are there)
     }
 
     private void registerEvents() {

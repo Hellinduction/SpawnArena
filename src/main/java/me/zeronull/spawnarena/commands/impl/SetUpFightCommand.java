@@ -94,15 +94,21 @@ public final class SetUpFightCommand extends ArenaTabComplete implements Command
             sender.sendMessage(ChatColor.RED + "That arena already has a fight going on.");
             return true;
         }
+        // A MULTI crystal or spleef arena's match goes to a free copy of it, as a queued one does
+        final Arena target = arena.arenaForNewFight();
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "No arena is ready. Try again when a fight finishes or the arena resets.");
+            return true;
+        }
 
         if (players.size() == 2) {
             // Started directly (the queue now gives players who've waited long a turn first)
-            new Fight().unranked().initiateFight(players.get(0), players.get(1), arena);
+            new Fight().unranked().initiateFight(players.get(0), players.get(1), target);
             sender.sendMessage(ChatColor.GREEN + String.format("Set up a 1v1: %s vs %s. Starting in " + me.zeronull.spawnarena.Fight.countdownSeconds() + " seconds.",
                     players.get(0).getName(), players.get(1).getName()));
             return true;
         }
-        new Fight().unranked().initiateTeamFight(players.subList(0, 2), players.subList(2, 4), arena);
+        new Fight().unranked().initiateTeamFight(players.subList(0, 2), players.subList(2, 4), target);
         sender.sendMessage(ChatColor.GREEN + String.format("Set up a 2v2: %s & %s vs %s & %s. Starting in " + me.zeronull.spawnarena.Fight.countdownSeconds() + " seconds.",
                 players.get(0).getName(), players.get(1).getName(), players.get(2).getName(), players.get(3).getName()));
         return true;

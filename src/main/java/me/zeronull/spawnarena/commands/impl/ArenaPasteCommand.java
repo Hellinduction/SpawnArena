@@ -2,7 +2,6 @@ package me.zeronull.spawnarena.commands.impl;
 
 import me.zeronull.spawnarena.SpawnArena;
 import me.zeronull.spawnarena.WorldEditUtils;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -34,7 +33,7 @@ public final class ArenaPasteCommand implements CommandExecutor {
             sender.sendMessage("§cNo schematic " + schematic.getPath());
             return true;
         }
-        final World world = Bukkit.getWorld(args[1]);
+        final World world = me.zeronull.spawnarena.Worlds.get(args[1]);
         if (world == null) {
             sender.sendMessage("§cNo world " + args[1]);
             return true;
@@ -60,7 +59,7 @@ public final class ArenaPasteCommand implements CommandExecutor {
                 return;
             }
             final String msg = "Pasted " + schematic.getName() + " into " + box[0] + " to " + box[1] + ". Undo: /arenapaste paste-backups/"
-                    + backup.getName() + " " + world.getName() + " " + x + " " + y + " " + z;
+                    + backup.getName() + " " + me.zeronull.spawnarena.Worlds.name(world) + " " + x + " " + y + " " + z;
             SpawnArena.INSTANCE.getLogger().info(msg);
             sender.sendMessage("§a" + msg);
         });

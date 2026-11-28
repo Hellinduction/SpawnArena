@@ -379,14 +379,12 @@ public final class FightGlow implements Listener {
                 final ClassLoader cl = Bukkit.getServer().getClass().getClassLoader();
                 final Class<?> scoreboard = Class.forName("net.minecraft.world.scores.Scoreboard", true, cl);
                 final Class<?> playerTeam = Class.forName("net.minecraft.world.scores.PlayerTeam", true, cl);
-                final Class<?> formatting = Class.forName("net.minecraft.ChatFormatting", true, cl);
                 final Class<?> packet = Class.forName("net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket", true, cl);
                 final Class<?> action = Class.forName("net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket$Action", true, cl);
                 packetClass = Class.forName("net.minecraft.network.protocol.Packet", true, cl);
 
                 final Object board = scoreboard.getConstructor().newInstance();
                 final Constructor<?> newTeam = playerTeam.getConstructor(scoreboard, String.class);
-                final Method setColor = playerTeam.getMethod("setColor", formatting);
                 final Method setSeeFriendlyInvisibles = playerTeam.getMethod("setSeeFriendlyInvisibles", boolean.class);
                 getPlayers = playerTeam.getMethod("getPlayers");
                 addOrModify = packet.getMethod("createAddOrModifyPacket", playerTeam, boolean.class);
@@ -397,7 +395,7 @@ public final class FightGlow implements Listener {
                 final Object[] made = new Object[COLOURS.length];
                 for (int i = 0; i < COLOURS.length; i++) {
                     made[i] = newTeam.newInstance(board, TEAM_PREFIX + i);
-                    setColor.invoke(made[i], formatting.getField(COLOURS[i].toString().toUpperCase(java.util.Locale.ROOT)).get(null));
+                    Nms.teamColour(made[i], COLOURS[i].toString());
                     // Opponents share the team: an invisibility potion must still hide you from them
                     setSeeFriendlyInvisibles.invoke(made[i], false);
                 }

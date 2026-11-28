@@ -11,7 +11,6 @@ import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import me.zeronull.spawnarena.*;
 import me.zeronull.spawnarena.commands.ArenaTabComplete;
 import me.zeronull.spawnarena.config.impl.ArenaConfig;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -81,7 +80,7 @@ public final class ArenaMoveCommand extends ArenaTabComplete implements CommandE
             final double before = yawOf(config.spawnPoint2.getX() - config.spawnPoint1.getX(), config.spawnPoint2.getZ() - config.spawnPoint1.getZ());
             turn = Math.floorMod(Math.round((here.getYaw() - before) / 90f) * 90, 360);
         } else {
-            to = Bukkit.getWorld(args[1]);
+            to = me.zeronull.spawnarena.Worlds.get(args[1]);
             if (to == null) {
                 sender.sendMessage(ChatColor.RED + "No world called " + args[1] + " is loaded.");
                 return true;

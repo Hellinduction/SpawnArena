@@ -402,7 +402,12 @@ public final class CrystalView implements Listener {
             for (final Fighter fighter : fighters)
                 fighting.add(fighter.seen);
             this.fightersShown.update(fighting, viewing);
-            this.showWatchers(fighters, nowViewing);
+            if (SpawnArena.settings == null || SpawnArena.settings.showWatchersInCopies)
+                this.showWatchers(fighters, nowViewing);
+            else if (!this.watchersShown.isEmpty()) { // (just turned off)
+                this.watchersShown.values().forEach(CrystalViewPlayers::close);
+                this.watchersShown.clear();
+            }
             final Set<CrystalCopy> live = new HashSet<>();
             for (final CrystalCopy copy : CrystalCopies.of(this.real))
                 if (!copy.getFights().isEmpty())
@@ -830,7 +835,8 @@ public final class CrystalView implements Listener {
 
     /** The blocks shown to this viewer (on their own thread on Folia: still there and in that world by then). */
     private static void send(final Player player, final World world, final Map<Long, BlockData> blocks) {
-        if (blocks.isEmpty())
+        // (not to someone who's left that world since, e.g. into a copy: they'd go on the copy's blocks there)
+        if (blocks.isEmpty() || !world.equals(player.getWorld()))
             return;
         final Map<Location, BlockData> out = new HashMap<>(blocks.size() * 2);
         for (final Map.Entry<Long, BlockData> e : blocks.entrySet())

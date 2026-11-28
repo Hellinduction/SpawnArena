@@ -232,7 +232,7 @@ public final class ArenaWinRate extends OwnedModule implements CommandExecutor {
             return;
          }
 
-         World var7 = Bukkit.getWorld(var6.getString("world", "Spawn"));
+         World var7 = me.zeronull.spawnarena.Worlds.get(var6.getString("world", "Spawn"));
          if (var7 == null) {
             return;
          }

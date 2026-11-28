@@ -139,7 +139,7 @@ public final class ArenaWizard {
             final File backup = new File(where.getParentFile(), where.getName().replace(".where", ".schem"));
             try {
                 final String[] parts = java.nio.file.Files.readString(where.toPath()).trim().split(" ");
-                final World world = Bukkit.getWorld(parts[0]);
+                final World world = Worlds.get(parts[0]);
                 if (world == null || !backup.exists()) {
                     where.delete();
                     backup.delete();
@@ -150,7 +150,7 @@ public final class ArenaWizard {
                     where.delete();
                     backup.delete();
                     SpawnArena.INSTANCE.getLogger().info("Undid the paste of an arena setup that was never finished, at "
-                            + world.getName() + " " + parts[1] + " " + parts[2] + " " + parts[3] + ".");
+                            + Worlds.name(world) + " " + parts[1] + " " + parts[2] + " " + parts[3] + ".");
                 });
             } catch (final Exception e) {
                 SpawnArena.INSTANCE.getLogger().warning("Couldn't put back " + backup.getName() + ": " + e);
@@ -466,7 +466,7 @@ public final class ArenaWizard {
         s.backup = new File(backupDir(), s.name + "-" + s.player.toString().substring(0, 8) + ".schem");
         try {
             backupDir().mkdirs();
-            java.nio.file.Files.writeString(whereFile(s.backup).toPath(), s.pasteAt.getWorld().getName() + " "
+            java.nio.file.Files.writeString(whereFile(s.backup).toPath(), Worlds.name(s.pasteAt.getWorld()) + " "
                     + s.pasteAt.getBlockX() + " " + s.pasteAt.getBlockY() + " " + s.pasteAt.getBlockZ());
         } catch (final java.io.IOException e) {
             s.busy = false;

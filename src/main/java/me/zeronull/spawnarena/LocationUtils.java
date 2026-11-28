@@ -1,6 +1,5 @@
 package me.zeronull.spawnarena;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.json.JSONObject;
@@ -9,7 +8,7 @@ public final class LocationUtils {
     public static JSONObject locationToJson(final Location loc) {
         final JSONObject obj = new JSONObject();
 
-        obj.put("world", loc.getWorld().getName());
+        obj.put("world", Worlds.name(loc.getWorld()));
         obj.put("x", loc.getX());
         obj.put("y", loc.getY());
         obj.put("z", loc.getZ());
@@ -20,7 +19,7 @@ public final class LocationUtils {
     }
 
     public static Location locationFromJson(final JSONObject obj) {
-        final World world = Bukkit.getWorld(obj.getString("world"));
+        final World world = Worlds.get(obj.getString("world"));
         final double x = obj.getDouble("x");
         final double y = obj.getDouble("y");
         final double z = obj.getDouble("z");

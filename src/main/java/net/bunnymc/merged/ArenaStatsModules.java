@@ -16,6 +16,11 @@ public final class ArenaStatsModules {
 
    public static void start(JavaPlugin var0) {
       if (var0.isEnabled() && active.isEmpty()) {
+         // (their boards are FancyHolograms holograms: without it, SpawnArena runs on without them)
+         if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("FancyHolograms")) {
+            var0.getLogger().warning("FancyHolograms isn't running: the win-rate and tournament-win boards are off.");
+            return;
+         }
          ArenaWinRate var1 = new ArenaWinRate(var0);
          active.add(var1);
          var1.onEnable();

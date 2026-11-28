@@ -60,7 +60,7 @@ final class CrystalCopyNpcs {
 
     /** The name of an NPC's copy in this copy world. */
     static String copyName(final String original, final World world) {
-        return original + "_" + world.getName();
+        return original + "_" + Worlds.name(world);
     }
 
     private static boolean inside(final Location at, final BlockVector3 min, final BlockVector3 max) {

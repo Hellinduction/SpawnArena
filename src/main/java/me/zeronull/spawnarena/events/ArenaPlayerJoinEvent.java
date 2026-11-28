@@ -10,7 +10,14 @@ public final class ArenaPlayerJoinEvent implements Listener {
     @EventHandler
     public void onPlayerJoin(final PlayerJoinEvent e) {
         me.zeronull.spawnarena.FfaFight.clearLeftoverProtection(e.getPlayer());
-        Arena.ArenaUtils.kickOutLingeringPlayer(e.getPlayer());
+        // A tick later: Canvas refuses a teleport while someone's still logging in (and is then stuck refusing all others
+        // for them, from any plugin, as a teleport's left half done)
+        final org.bukkit.entity.Player arriving = e.getPlayer();
+        if (!me.zeronull.spawnarena.Threads.teleportAfterRelog(arriving))
+            me.zeronull.spawnarena.Threads.entityLater(arriving, () -> {
+                if (arriving.isOnline())
+                    Arena.ArenaUtils.kickOutLingeringPlayer(arriving);
+            }, 1L);
 
         // Undo any fight hiding left over from a fight that ended while they (or the other person) were
         // offline: nobody who just joined is in a fight, so nobody should be hidden from them by us.

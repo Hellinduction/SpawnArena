@@ -23,7 +23,7 @@ public abstract class Arena extends ArenaOptions {
 
     /** One of the spawn worlds (settings.yml spawnWorlds; none listed = any world): where arenas are made, queued for and duelled in. */
     public static boolean isSpawnWorld(final org.bukkit.World world) {
-        return world != null && (SPAWN_WORLDS.isEmpty() || SPAWN_WORLDS.contains(world.getName().toLowerCase(java.util.Locale.ROOT)));
+        return world != null && (SPAWN_WORLDS.isEmpty() || (SPAWN_WORLDS.contains(world.getName().toLowerCase(java.util.Locale.ROOT)) || SPAWN_WORLDS.contains(Worlds.name(world).toLowerCase(java.util.Locale.ROOT))));
     }
 
     /** A spawn world, or one of the worlds a MULTI crystal or spleef arena's matches are fought in. */

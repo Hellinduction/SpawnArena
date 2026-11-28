@@ -44,6 +44,10 @@ public final class SettingsConfig {
             "its start that their voice is being recorded (privacy law wants people told); when off, nothing is said or kept."})
     public boolean recordVoice = false;
 
+    @Comment({"Fighters in a MULTI crystal arena's copy see the players watching from the real arena (as figures where they",
+            "stand). Off by default: the copy shows only the match itself."})
+    public boolean showWatchersInCopies = false;
+
     @Comment("Most space the recordings take, in MB: past it, the oldest go. 0 = no limit.")
     public long recordingMaxMb = 2048;
 

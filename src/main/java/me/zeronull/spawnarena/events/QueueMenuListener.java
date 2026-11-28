@@ -89,8 +89,8 @@ public final class QueueMenuListener implements Listener {
             return;
         }
 
-        // Clicking the queue you're already in leaves it
-        if (mode != null && arena.queue.modeOf(player) == mode) {
+        // Clicking the queue you're already in leaves it; so does Auto, in whichever of this arena's queues you're in
+        if (arena.queue.modeOf(player) != null && (mode == null || arena.queue.modeOf(player) == mode)) {
             arena.queue.leave(player, "left the queue");
             player.sendMessage(ChatColor.YELLOW + "You've been removed from the queue!");
             return;

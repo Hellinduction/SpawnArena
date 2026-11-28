@@ -21,7 +21,7 @@ import java.util.*;
  */
 final class CrystalViewEntities {
     private static boolean broken;
-    private static Constructor<?> addPacket, dataPacket, syncPacket, removePacket;
+    private static Constructor<?> addPacket, dataPacket, removePacket;
     private static Method getHandle, getType, packAll, positionOf, sendPacket;
     private static Class<?> packetClass;
     private static Object zero;
@@ -101,7 +101,7 @@ final class CrystalViewEntities {
      * a watcher's game never has: it's in another world), so a glowing projectile's team colours the fake too.
      */
     private static final class Fake {
-        final int id = Bukkit.getUnsafe().nextEntityId();
+        final int id = Nms.nextEntityId();
         final UUID uuid;
         Thing real;
         double x, y, z;
@@ -135,7 +135,6 @@ final class CrystalViewEntities {
             addPacket = Class.forName(game + "ClientboundAddEntityPacket", true, cl).getConstructor(int.class, UUID.class,
                     double.class, double.class, double.class, float.class, float.class, entityType, int.class, vec3, double.class);
             dataPacket = Class.forName(game + "ClientboundSetEntityDataPacket", true, cl).getConstructor(int.class, List.class);
-            syncPacket = Class.forName(game + "ClientboundEntityPositionSyncPacket", true, cl).getConstructor(int.class, pmr, boolean.class);
             removePacket = Class.forName(game + "ClientboundRemoveEntitiesPacket", true, cl).getConstructor(int[].class);
             getType = nmsEntity.getMethod("getType");
             packAll = synched.getMethod("packAll");
@@ -160,6 +159,8 @@ final class CrystalViewEntities {
     }
 
     private static void send(final Player viewer, final Object packet) throws ReflectiveOperationException {
+        if (CrystalCopies.at(viewer.getWorld()) != null)
+            return; // (the copies' things are for those watching from the real arena: one in a copy sees the real ones)
         final Object player = viewer.getClass().getMethod("getHandle").invoke(viewer);
         final Object connection = player.getClass().getField("connection").get(player);
         if (sendPacket == null)
@@ -191,7 +192,7 @@ final class CrystalViewEntities {
                 } else {
                     fake.real = thing;
                     if (at.getX() != fake.x || at.getY() != fake.y || at.getZ() != fake.z || at.getYaw() != fake.yaw || at.getPitch() != fake.pitch)
-                        move.add(syncPacket.newInstance(fake.id, thing.position(), thing.onGround()));
+                        move.add(Nms.sync(fake.id, thing.position(), thing.onGround()));
                 }
                 fake.x = at.getX();
                 fake.y = at.getY();
@@ -250,7 +251,7 @@ final class CrystalViewEntities {
         final Object data = fake.real.data();
         if (data instanceof List<?> list && !list.isEmpty())
             out.add(dataPacket.newInstance(fake.id, list));
-        out.add(syncPacket.newInstance(fake.id, fake.real.position(), fake.real.onGround()));
+        out.add(Nms.sync(fake.id, fake.real.position(), fake.real.onGround()));
         return out;
     }
 

@@ -26,7 +26,7 @@ final class CrystalCopyHolograms {
     private CrystalCopyHolograms() {}
 
     private static String copyName(final World world, final String original) {
-        return "sa_copy_" + world.getName() + "_" + original;
+        return "sa_copy_" + Worlds.name(world) + "_" + original;
     }
 
     /**

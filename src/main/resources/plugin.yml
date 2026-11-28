@@ -227,10 +227,10 @@ permissions:
   spawnarena.setarenaspawn:
     default: op
   spawnarena.joinarenaqueue:
-    default: op
+    default: true
   spawnarena.joinarenaqueue.modes:
     description: Queue 2v2 or auto, and open the queue menu (/joinarenaqueue <arena> 2v2|auto|menu); without it, 1v1 only
-    default: op
+    default: true
   spawnarena.createarena:
     default: op
   spawnarena.allowcommandsinfight:

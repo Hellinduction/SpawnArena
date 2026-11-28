@@ -27,13 +27,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class BotPuppet {
     private static boolean broken;
-    static Constructor<?> addPacket, dataPacket, syncPacket, removePacket, equipmentPacket, hurtPacket, animatePacket, headPacket,
+    static Constructor<?> addPacket, dataPacket, removePacket, equipmentPacket, hurtPacket, headPacket,
             infoPacket, infoEntry, infoRemovePacket, teamCtor, scoreboardCtor;
     static Method getHandle, packAll, getEntityData, positionOf, asNmsCopy, pairOf, sendPacket, dataId, authlibCopy,
-            asVanilla, teamPacket, teamRemovePacket, setSuffix, setPrefix, setColour, teamPlayers, formattingByName, setNameTagVisibility, dataValue;
+            asVanilla, teamPacket, teamRemovePacket, setSuffix, setPrefix, teamPlayers, setNameTagVisibility, dataValue;
     static Constructor<?> positionCtor, vec3Ctor;
     private static Object textDisplayType, hiddenTag, shownTag, textData, billboardData, interpolationData;
-    static Field animateId, headId;
+    static Field headId;
     private static Constructor<?> bundlePacket;
     private static Class<?> addClass, dataClass, removeClass, bundleClass;
     private static Method addGetId, addGetType, addX, addY, addZ, addXRot, addYRot, addHeadRot, addMovement, dataGetId, dataItems,
@@ -61,9 +61,9 @@ final class BotPuppet {
     /** For names and team names, one per puppet. */
     private static final java.util.concurrent.atomic.AtomicInteger TEAMS = new java.util.concurrent.atomic.AtomicInteger();
 
-    final int id = Bukkit.getUnsafe().nextEntityId();
+    final int id = Nms.nextEntityId();
     /** Its name, a text display above its head */
-    private final int labelId = Bukkit.getUnsafe().nextEntityId();
+    private final int labelId = Nms.nextEntityId();
     private boolean labelLow;
     private final UUID uuid;
     private final Player opponent;
@@ -211,9 +211,7 @@ final class BotPuppet {
     private static Object team(final String teamName, final String member, final net.kyori.adventure.text.format.NamedTextColor outline,
                                final BotDifficulty level, final boolean hideName) throws ReflectiveOperationException {
         final Object team = teamCtor.newInstance(scoreboardCtor.newInstance(), teamName);
-        final Object colour = formattingByName.invoke(null, outline != null ? outline.toString() : level.colour.replaceAll("[<>]", ""));
-        if (colour != null)
-            setColour.invoke(team, colour);
+        Nms.teamColour(team, outline != null ? outline.toString() : level.colour.replaceAll("[<>]", ""));
         setNameTagVisibility.invoke(team, hideName ? hiddenTag : shownTag);
         @SuppressWarnings("unchecked") final java.util.Collection<String> players = (java.util.Collection<String>) teamPlayers.invoke(team);
         players.add(member);
@@ -474,7 +472,7 @@ final class BotPuppet {
                 this.z = at.getZ();
                 this.yaw = at.getYaw();
                 this.pitch = at.getPitch();
-                this.sendAll(syncPacket.newInstance(this.id, positionOf.invoke(null, handle(body)), body.isOnGround()));
+                this.sendAll(Nms.sync(this.id, positionOf.invoke(null, handle(body)), body.isOnGround()));
                 this.sendAll(this.head(body));
                 this.moveLabel(body);
             } else if ((body.getPose() == org.bukkit.entity.Pose.SNEAKING) != this.labelLow) {
@@ -498,7 +496,7 @@ final class BotPuppet {
     private void moveLabel(final Mannequin body) throws ReflectiveOperationException {
         this.labelLow = body.getPose() == org.bukkit.entity.Pose.SNEAKING;
         final Object at = vec3Ctor.newInstance(this.x, this.y + this.labelHeight(), this.z);
-        final Object move = syncPacket.newInstance(this.labelId, positionCtor.newInstance(at, zero, 0f, 0f), false);
+        final Object move = Nms.sync(this.labelId, positionCtor.newInstance(at, zero, 0f, 0f), false);
         this.sendAll(move);
         for (final Player watcher : this.watchers)
             send(watcher, move);
@@ -508,9 +506,7 @@ final class BotPuppet {
         if (!this.shown)
             return;
         try {
-            final Object packet = animatePacket.newInstance(handle(body), 0);
-            animateId.setInt(packet, this.id);
-            this.sendAll(packet);
+            this.sendAll(Nms.swing(this.id, false, handle(body)));
         } catch (final ReflectiveOperationException | RuntimeException ignored) {
             // just no swing
         }
@@ -680,7 +676,6 @@ final class BotPuppet {
             final Class<?> scoreboard = Class.forName("net.minecraft.world.scores.Scoreboard", true, cl);
             final Class<?> playerTeam = Class.forName("net.minecraft.world.scores.PlayerTeam", true, cl);
             final Class<?> component = Class.forName("net.minecraft.network.chat.Component", true, cl);
-            final Class<?> formatting = Class.forName("net.minecraft.ChatFormatting", true, cl);
             packetClass = Class.forName("net.minecraft.network.protocol.Packet", true, cl);
             final String game = "net.minecraft.network.protocol.game.";
             final Class<?> info = Class.forName(game + "ClientboundPlayerInfoUpdatePacket", true, cl);
@@ -698,22 +693,16 @@ final class BotPuppet {
             teamCtor = playerTeam.getConstructor(scoreboard, String.class);
             setSuffix = playerTeam.getMethod("setPlayerSuffix", component);
             setPrefix = playerTeam.getMethod("setPlayerPrefix", component);
-            setColour = playerTeam.getMethod("setColor", formatting);
             teamPlayers = playerTeam.getMethod("getPlayers");
-            formattingByName = formatting.getMethod("getByName", String.class);
             authlibCopy = Class.forName("com.destroystokyo.paper.profile.CraftPlayerProfile", true, cl)
                     .getMethod("asAuthlibCopy", com.destroystokyo.paper.profile.PlayerProfile.class);
             asVanilla = Class.forName("io.papermc.paper.adventure.PaperAdventure", true, cl).getMethod("asVanilla", net.kyori.adventure.text.Component.class);
             addPacket = Class.forName(game + "ClientboundAddEntityPacket", true, cl).getConstructor(int.class, UUID.class,
                     double.class, double.class, double.class, float.class, float.class, entityType, int.class, vec3, double.class);
             dataPacket = Class.forName(game + "ClientboundSetEntityDataPacket", true, cl).getConstructor(int.class, List.class);
-            syncPacket = Class.forName(game + "ClientboundEntityPositionSyncPacket", true, cl).getConstructor(int.class, pmr, boolean.class);
             removePacket = Class.forName(game + "ClientboundRemoveEntitiesPacket", true, cl).getConstructor(int[].class);
             equipmentPacket = Class.forName(game + "ClientboundSetEquipmentPacket", true, cl).getConstructor(int.class, List.class);
             hurtPacket = Class.forName(game + "ClientboundHurtAnimationPacket", true, cl).getConstructor(int.class, float.class);
-            final Class<?> animate = Class.forName(game + "ClientboundAnimatePacket", true, cl);
-            animatePacket = animate.getConstructor(nmsEntity, int.class);
-            animateId = field(animate, "id");
             final Class<?> head = Class.forName(game + "ClientboundRotateHeadPacket", true, cl);
             headPacket = head.getConstructor(nmsEntity, byte.class);
             headId = field(head, "entityId");
@@ -723,12 +712,12 @@ final class BotPuppet {
             positionOf = pmr.getMethod("of", nmsEntity);
             asNmsCopy = Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack", true, cl).getMethod("asNMSCopy", ItemStack.class);
             pairOf = Class.forName("com.mojang.datafixers.util.Pair", true, cl).getMethod("of", Object.class, Object.class);
-            playerType = entityType.getField("PLAYER").get(null);
+            playerType = Nms.entityType("PLAYER");
             zero = vec3.getField("ZERO").get(null);
             slots = new Object[NMS_SLOTS.length];
             for (int i = 0; i < NMS_SLOTS.length; i++)
                 slots[i] = slot.getField(NMS_SLOTS[i]).get(null);
-            textDisplayType = entityType.getField("TEXT_DISPLAY").get(null);
+            textDisplayType = Nms.entityType("TEXT_DISPLAY");
             hiddenTag = Class.forName("net.minecraft.world.scores.Team$Visibility", true, cl).getField("NEVER").get(null);
             shownTag = hiddenTag.getClass().getField("ALWAYS").get(null);
             setNameTagVisibility = playerTeam.getMethod("setNameTagVisibility", hiddenTag.getClass());
@@ -739,7 +728,7 @@ final class BotPuppet {
             final Class<?> accessorClass = Class.forName("net.minecraft.network.syncher.EntityDataAccessor", true, cl);
             dataValue = Class.forName("net.minecraft.network.syncher.SynchedEntityData$DataValue", true, cl).getMethod("create", accessorClass, Object.class);
             positionCtor = pmr.getConstructor(vec3, vec3, float.class, float.class);
-            mannequinType = entityType.getField("MANNEQUIN").get(null);
+            mannequinType = Nms.entityType("MANNEQUIN");
             final Class<?> addC = Class.forName(game + "ClientboundAddEntityPacket", true, cl);
             addGetId = addC.getMethod("getId");
             addGetType = addC.getMethod("getType");
@@ -754,7 +743,7 @@ final class BotPuppet {
             dataGetId = dataC.getMethod("id");
             dataItems = dataC.getMethod("packedItems");
             final Class<?> removeC = Class.forName(game + "ClientboundRemoveEntitiesPacket", true, cl);
-            removeIds = removeC.getMethod("getEntityIds");
+            removeIds = Nms.removedIds(removeC);
             final Class<?> bundleC = Class.forName(game + "ClientboundBundlePacket", true, cl);
             bundlePacket = bundleC.getConstructor(Iterable.class);
             bundleItems = Class.forName("net.minecraft.network.protocol.BundlePacket", true, cl).getMethod("subPackets");

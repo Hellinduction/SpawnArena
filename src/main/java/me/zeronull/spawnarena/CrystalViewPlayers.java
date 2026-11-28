@@ -24,9 +24,9 @@ import java.util.*;
  */
 final class CrystalViewPlayers {
     private static boolean broken;
-    private static Constructor<?> addPacket, dataPacket, syncPacket, removePacket, equipmentPacket, hurtPacket, animatePacket, headPacket, eventPacket;
+    private static Constructor<?> addPacket, dataPacket, removePacket, equipmentPacket, hurtPacket, headPacket, eventPacket;
     private static Method getHandle, packAll, getEntityData, positionOf, asNmsCopy, pairOf, sendPacket;
-    private static Field animateId, headId, eventId;
+    private static Field headId, eventId;
     private static Class<?> packetClass;
     private static Object playerType, zero;
     private static Object[] slots; // NMS equipment slots, in the order of GEAR
@@ -37,7 +37,7 @@ final class CrystalViewPlayers {
     private static final String[] NMS_SLOTS = {"MAINHAND", "OFFHAND", "FEET", "LEGS", "CHEST", "HEAD"};
 
     private static final class Fake {
-        final int id = Bukkit.getUnsafe().nextEntityId();
+        final int id = Nms.nextEntityId();
         double x, y, z;
         float yaw, pitch;
         ItemStack[] gear = new ItemStack[GEAR.length];
@@ -153,14 +153,10 @@ final class CrystalViewPlayers {
             addPacket = Class.forName(game + "ClientboundAddEntityPacket", true, cl).getConstructor(int.class, UUID.class,
                     double.class, double.class, double.class, float.class, float.class, entityType, int.class, vec3, double.class);
             dataPacket = Class.forName(game + "ClientboundSetEntityDataPacket", true, cl).getConstructor(int.class, List.class);
-            syncPacket = Class.forName(game + "ClientboundEntityPositionSyncPacket", true, cl).getConstructor(int.class, pmr, boolean.class);
             removePacket = Class.forName(game + "ClientboundRemoveEntitiesPacket", true, cl).getConstructor(int[].class);
             equipmentPacket = Class.forName(game + "ClientboundSetEquipmentPacket", true, cl).getConstructor(int.class, List.class);
             hurtPacket = Class.forName(game + "ClientboundHurtAnimationPacket", true, cl).getConstructor(int.class, float.class);
             // These only take the entity they're about: made for the real player, then pointed at the fake
-            final Class<?> animate = Class.forName(game + "ClientboundAnimatePacket", true, cl);
-            animatePacket = animate.getConstructor(nmsEntity, int.class);
-            animateId = field(animate, "id");
             final Class<?> head = Class.forName(game + "ClientboundRotateHeadPacket", true, cl);
             headPacket = head.getConstructor(nmsEntity, byte.class);
             headId = field(head, "entityId");
@@ -172,7 +168,7 @@ final class CrystalViewPlayers {
             positionOf = pmr.getMethod("of", nmsEntity);
             asNmsCopy = Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack", true, cl).getMethod("asNMSCopy", ItemStack.class);
             pairOf = Class.forName("com.mojang.datafixers.util.Pair", true, cl).getMethod("of", Object.class, Object.class);
-            playerType = entityType.getField("PLAYER").get(null);
+            playerType = Nms.entityType("PLAYER");
             zero = vec3.getField("ZERO").get(null);
             slots = new Object[NMS_SLOTS.length];
             for (int i = 0; i < NMS_SLOTS.length; i++)
@@ -317,7 +313,7 @@ final class CrystalViewPlayers {
     }
 
     private Object sync(final Seen seen, final Fake fake) throws ReflectiveOperationException {
-        return syncPacket.newInstance(fake.id, seen.position(), seen.onGround());
+        return Nms.sync(fake.id, seen.position(), seen.onGround());
     }
 
     private Object head(final Seen seen, final Fake fake) throws ReflectiveOperationException {
@@ -344,9 +340,7 @@ final class CrystalViewPlayers {
         if (fake == null || addPacket == null)
             return;
         try {
-            final Object packet = animatePacket.newInstance(handle(player), offHand ? 3 : 0);
-            animateId.setInt(packet, fake.id);
-            this.sendAll(packet);
+            this.sendAll(Nms.swing(fake.id, offHand, handle(player)));
         } catch (final ReflectiveOperationException | RuntimeException ignored) {
             // just no swing
         }
