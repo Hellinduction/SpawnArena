@@ -433,7 +433,7 @@ public class Fight {
 
         // A ping so they notice they've been matched, only for them
         for (final Player p : this.getMembers())
-            Threads.entity(p, () -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f));
+            Threads.entity(p, () -> SettingsMenu.cue(p, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f));
 
         final int[] counter = {this.countdown()};
         this.starting = Threads.globalTimer(task -> {

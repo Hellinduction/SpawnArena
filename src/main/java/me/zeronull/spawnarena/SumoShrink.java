@@ -57,7 +57,7 @@ public final class SumoShrink implements Listener {
                     Threads.entity(p, () -> {
                         p.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
                                 "<red><bold>The edges start falling in 5 seconds!</bold></red> <gray>Move to the middle."));
-                        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
+                        SettingsMenu.cue(p, org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
                     });
         }, START_TICKS - 5 * 20L);
 

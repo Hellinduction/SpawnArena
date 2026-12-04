@@ -189,6 +189,12 @@ commands:
     permission: spawnarena.arenawins
     permission-message: "§cYou don't have permission!"
 
+  arenasettings:
+    description: Your arena settings (queue warning, win messages, arena sounds, duel requests)
+    usage: "/arenasettings"
+    permission: spawnarena.arenasettings
+    permission-message: "§cYou don't have permission!"
+
   arenadrop:
     description: Switch dropping items in arena fights on or off for yourself (staff)
     usage: "/arenadrop"
@@ -294,6 +300,8 @@ permissions:
   spawnarena.arenabet:
     default: true
   spawnarena.arenawins:
+    default: true
+  spawnarena.arenasettings:
     default: true
   spawnarena.leavearena:
     default: true

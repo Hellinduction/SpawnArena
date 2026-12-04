@@ -121,6 +121,7 @@ public class SpawnArena extends JavaPlugin {
         Bukkit.getServer().getPluginManager().registerEvents(new ArenaReplay.Events(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new FfaFight.GameModeOut(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new BotMenu.Clicks(), this);
+        Bukkit.getServer().getPluginManager().registerEvents(new SettingsMenu.Clicks(), this);
         Bukkit.getServer().getPluginManager().registerEvents(new MatchHistoryMenu.Clicks(), this);
         MatchIndex.load();
         Bukkit.getServer().getPluginManager().registerEvents(new BotSkins(), this);
@@ -227,6 +228,13 @@ public class SpawnArena extends JavaPlugin {
         this.registerCommand("matches", new me.zeronull.spawnarena.commands.impl.MatchesCommand());
         this.registerCommand("arenaduel", new ArenaDuelCommand());
         this.registerCommand("arenawins", new ArenaWinsCommand());
+        this.registerCommand("arenasettings", (sender, command, label, args) -> {
+            if (sender instanceof org.bukkit.entity.Player player)
+                SettingsMenu.open(player);
+            else
+                sender.sendMessage("You must be a player to run this command!");
+            return true;
+        });
         this.registerCommand("leavearena", new me.zeronull.spawnarena.commands.impl.LeaveArenaCommand());
         this.registerCommand("arenadrop", new me.zeronull.spawnarena.commands.impl.ArenaDropCommand());
         this.registerCommand("arenabuild", new me.zeronull.spawnarena.commands.impl.ArenaBuildCommand());

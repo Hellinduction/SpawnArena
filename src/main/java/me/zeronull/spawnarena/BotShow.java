@@ -301,7 +301,7 @@ public final class BotShow implements SumoBot.BotMatch {
         Threads.entity(p, () -> {
             if (p.isOnline()) {
                 p.sendMessage(message);
-                p.playSound(p, Sound.BLOCK_NOTE_BLOCK_PLING, 0.6f, 1.4f);
+                SettingsMenu.cue(p, Sound.BLOCK_NOTE_BLOCK_PLING, 0.6f, 1.4f);
             }
         });
     }

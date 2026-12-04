@@ -211,7 +211,13 @@ public class JoinArenaQueueCommand extends ArenaTabComplete implements CommandEx
         } else {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&aYou've joined the queue! &7Match found, get ready!"));
         }
-        player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&eWarning! If you have issues (e.g. you lost your inventory or need it restored for another reason), &c&l&ndo NOT&e rejoin the arena. Tell staff, warn other players, and avoid dying an excessive number of times. Otherwise, your inventory logs will be lost!"));
+        // (clicked: their arena settings, where it can be turned off)
+        if (me.zeronull.spawnarena.SettingsMenu.wantsQueueWarning(player))
+            player.sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(
+                    "&eWarning! If you have issues (e.g. you lost your inventory or need it restored for another reason), &c&l&ndo NOT&e rejoin the arena. Tell staff, warn other players, and avoid dying an excessive number of times. Otherwise, your inventory logs will be lost! &7[Settings]")
+                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click for your arena settings (turn this warning off there)",
+                            net.kyori.adventure.text.format.NamedTextColor.GRAY)))
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/arenasettings")));
     }
 
     /** A SINGLE arena with a fight going on (the next match waits for it). */

@@ -825,7 +825,7 @@ public final class FfaFight extends Fight {
             killer.updateInventory();
             killer.sendActionBar(MiniMessage.miniMessage().deserialize("<green><bold>⚔ Rekitted!</bold></green> <gray>for taking out </gray><victim>",
                     Placeholder.component("victim", victim.displayName().colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.WHITE))));
-            killer.playSound(killer, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.8f, 1.2f);
+            SettingsMenu.cue(killer, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.8f, 1.2f);
         });
     }
 

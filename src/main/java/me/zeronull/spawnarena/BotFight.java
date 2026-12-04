@@ -60,7 +60,7 @@ public final class BotFight extends Fight implements SumoBot.BotMatch {
             if (!this.player.isOnline())
                 return;
             this.player.sendMessage(message);
-            this.player.playSound(this.player, org.bukkit.Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.6f);
+            SettingsMenu.cue(this.player, org.bukkit.Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.6f);
         });
     }
 
