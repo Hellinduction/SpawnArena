@@ -136,7 +136,12 @@ public final class PlayerPreFightData {
         this.player.setItemOnCursor(null);
         if (this.player.getOpenInventory().getTopInventory() instanceof org.bukkit.inventory.CraftingInventory grid)
             grid.clear();
-        this.player.closeInventory();
+        try {
+            this.player.closeInventory();
+        } catch (final IllegalStateException e) {
+            // Canvas, SpawnArena stopping on the global thread: not this thread's to close. Their things still go back
+            // (the cursor and grid are empty, so nothing is lost when it does close)
+        }
 
         // Queued from inside an arena? Don't send them back into it (another fight may be running there)
         Location destination = this.previousLocation;
@@ -165,7 +170,12 @@ public final class PlayerPreFightData {
         this.player.setExp(this.exp);
         this.player.getInventory().setContents(this.contents);
         this.player.getInventory().setArmorContents(this.armorContents);
-        this.player.setGameMode(this.previousGameMode);
+        try {
+            this.player.setGameMode(this.previousGameMode);
+        } catch (final IllegalStateException e) {
+            // Canvas, SpawnArena stopping on the global thread: not this thread's to change; their things are back
+            // regardless (a fight's game mode is survival, as it nearly always was before)
+        }
 
         // Items that didn't fit when the fight started: inventory first, then ender chest, then the ground
         if (!this.extraItems.isEmpty()) {
